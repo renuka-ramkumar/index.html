@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Inner Bloom">
+<title>Inner Bloom</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bloom:#6B4FA0;--bloom2:#9B7BC8;--bloom-light:#F2EDF9;--bloom-mid:#E4D8F5;
+  --gold:#B8860B;--gold-light:#FDF8EC;--gold-mid:#F5E8B0;
+  --sage:#3A7A5A;--sage-light:#EBF5F0;--sage-mid:#B8DFC8;
+  --rose:#A8425A;--rose-light:#FAEDF1;
+  --warm:#FAF8F5;--surface:#FFFFFF;--surface2:#F7F4F0;
+  --border:#E8E2DC;--border2:#D4CCC4;
+  --text:#1A1714;--text2:#4A4540;--text3:#8A837C;
+  --r:14px;--rs:10px;--rxl:20px;
+}
+html,body{height:100%;overflow:hidden;background:var(--warm)}
+body{font-family:'Jost',sans-serif;color:var(--text);overscroll-behavior:none}
+
+/* NAV */
+.app-shell{display:flex;flex-direction:column;height:100vh;max-width:430px;margin:0 auto;background:var(--warm)}
+.screen{flex:1;overflow-y:auto;overflow-x:hidden;padding-bottom:80px;display:none;animation:fadeIn .3s ease}
+.screen.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+.bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:var(--surface);border-top:1px solid var(--border);display:flex;z-index:100;padding:8px 0 env(safe-area-inset-bottom,8px)}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;cursor:pointer;border:none;background:none;color:var(--text3);transition:color .2s}
+.nav-item.active{color:var(--bloom)}
+.nav-icon{font-size:22px;line-height:1}
+.nav-label{font-size:10px;font-weight:500;letter-spacing:.04em;text-transform:uppercase}
+
+/* HOME */
+.home-header{padding:52px 22px 0;background:var(--warm)}
+.home-greeting{font-family:'Cormorant Garamond',serif;font-size:13px;letter-spacing:.15em;text-transform:uppercase;color:var(--text3);margin-bottom:4px}
+.home-title{font-family:'Cormorant Garamond',serif;font-size:34px;color:var(--bloom);line-height:1.1}
+.home-title em{font-style:italic;color:var(--bloom2)}
+
+.stat-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:18px 22px 0}
+.stat-cell{background:var(--surface);border:1px solid var(--border);border-radius:var(--rs);padding:12px 10px;text-align:center}
+.stat-num{font-family:'Cormorant Garamond',serif;font-size:26px;color:var(--bloom);line-height:1}
+.stat-label{font-size:10px;color:var(--text3);margin-top:3px;letter-spacing:.04em;text-transform:uppercase}
+
+.xp-section{padding:14px 22px 0}
+.xp-top{display:flex;justify-content:space-between;font-size:12px;color:var(--text3);margin-bottom:6px}
+.xp-track{height:6px;background:var(--bloom-mid);border-radius:99px;overflow:hidden}
+.xp-fill{height:100%;background:var(--bloom);border-radius:99px;transition:width .7s cubic-bezier(.34,1.56,.64,1)}
+
+.section-head{font-family:'Cormorant Garamond',serif;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--text3);padding:22px 22px 10px}
+
+.today-card{margin:0 22px;background:var(--surface);border:1px solid var(--border);border-radius:var(--rxl);overflow:hidden}
+.tc-top{padding:18px 20px 14px;border-bottom:1px solid var(--border)}
+.tc-badge{display:inline-flex;align-items:center;gap:5px;background:var(--bloom-light);color:var(--bloom);font-size:11px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;padding:4px 10px;border-radius:50px;margin-bottom:10px}
+.tc-title{font-family:'Cormorant Garamond',serif;font-size:22px;color:var(--text);margin-bottom:2px}
+.tc-sub{font-size:12px;color:var(--text3)}
+.tc-body{padding:18px 20px;font-family:'Cormorant Garamond',serif;font-size:18px;line-height:1.75;color:var(--text2);font-style:italic;border-bottom:1px solid var(--border)}
+.tc-body em{font-style:normal;color:var(--bloom);font-weight:500}
+.tc-actions{padding:14px 20px;display:flex;gap:8px}
+.btn-main{flex:1;background:var(--bloom);color:#fff;border:none;border-radius:50px;padding:13px 20px;font-family:'Jost',sans-serif;font-size:14px;font-weight:500;cursor:pointer;letter-spacing:.03em;transition:opacity .15s,transform .1s}
+.btn-main:active{transform:scale(.97);opacity:.9}
+.btn-main:disabled{opacity:.5;cursor:default;transform:none}
+.btn-ghost{background:var(--bloom-light);color:var(--bloom);border:none;border-radius:50px;padding:13px 18px;font-family:'Jost',sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:opacity .15s}
+
+.done-banner{margin:12px 22px 0;background:var(--sage-light);border:1px solid var(--sage-mid);border-radius:var(--r);padding:14px 18px;display:none}
+.done-banner h3{font-family:'Cormorant Garamond',serif;font-size:18px;color:var(--sage)}
+.done-banner p{font-size:12px;color:var(--sage);margin-top:3px;opacity:.8}
+
+/* JOURNEY */
+.journey-list{padding:0 22px}
+.seed-row{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--border);cursor:pointer;transition:opacity .15s}
+.seed-row:last-child{border-bottom:none}
+.seed-row.locked{opacity:.4;cursor:default}
+.seed-icon{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.seed-icon.done{background:var(--sage-light);border:1px solid var(--sage-mid)}
+.seed-icon.active{background:var(--bloom-light);border:1px solid var(--bloom-mid)}
+.seed-icon.locked{background:var(--surface2);border:1px solid var(--border)}
+.seed-info{flex:1}
+.seed-title{font-size:15px;font-weight:500;color:var(--text);margin-bottom:2px}
+.seed-sub{font-size:12px;color:var(--text3)}
+.seed-badge{font-size:10px;font-weight:500;padding:3px 9px;border-radius:50px;letter-spacing:.04em;text-transform:uppercase;flex-shrink:0}
+.seed-badge.done{background:var(--sage-light);color:var(--sage)}
+.seed-badge.active{background:var(--bloom-light);color:var(--bloom)}
+.seed-badge.locked{background:var(--surface2);color:var(--text3)}
+
+/* RITUAL */
+.ritual-header{padding:52px 22px 0}
+.ritual-header h1{font-family:'Cormorant Garamond',serif;font-size:30px;color:var(--text)}
+.ritual-header p{font-size:13px;color:var(--text3);margin-top:4px}
+
+.ritual-time{display:flex;gap:10px;padding:16px 22px 0}
+.time-btn{flex:1;padding:10px;border-radius:50px;border:1px solid var(--border);background:var(--surface);font-family:'Jost',sans-serif;font-size:13px;font-weight:500;cursor:pointer;color:var(--text3);transition:all .2s}
+.time-btn.active{background:var(--bloom);color:#fff;border-color:var(--bloom)}
+
+.ritual-card{margin:16px 22px 0;background:var(--surface);border:1px solid var(--border);border-radius:var(--rxl);overflow:hidden}
+.ritual-section{padding:18px 20px;border-bottom:1px solid var(--border)}
+.ritual-section:last-child{border-bottom:none}
+.rs-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.rs-icon{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px}
+.rs-icon.bloom-icon{background:var(--bloom-light)}
+.rs-icon.water-icon{background:#EAF4FA}
+.rs-icon.affirmation-icon{background:var(--gold-light)}
+.rs-title{font-family:'Cormorant Garamond',serif;font-size:18px;color:var(--text)}
+.rs-sub{font-size:12px;color:var(--text3);margin-bottom:14px}
+
+.check-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
+.check-row:last-child{border-bottom:none}
+.check-circle{width:28px;height:28px;border-radius:50%;border:2px solid var(--border2);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s;background:transparent}
+.check-circle.checked{background:var(--sage);border-color:var(--sage)}
+.check-circle .tick{display:none;color:#fff;font-size:14px}
+.check-circle.checked .tick{display:block}
+.check-label{font-size:14px;color:var(--text2);flex:1}
+.check-xp{font-size:11px;color:var(--text3);font-weight:500}
+
+.water-drops{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.drop{width:36px;height:36px;border-radius:50%;border:2px solid #B8D8E8;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;transition:all .2s;color:#B8D8E8}
+.drop.filled{background:#4A9EC4;border-color:#4A9EC4;color:#fff}
+
+.affirmation-quote{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:16px;line-height:1.7;color:var(--text2);padding:12px 14px;background:var(--gold-light);border-radius:var(--rs);border-left:3px solid var(--gold-mid);margin-bottom:12px}
+.affirmation-quote em{font-style:normal;color:var(--gold)}
+
+.ritual-complete-btn{width:100%;background:var(--sage);color:#fff;border:none;border-radius:50px;padding:14px;font-family:'Jost',sans-serif;font-size:15px;font-weight:500;cursor:pointer;margin:16px 22px 0;width:calc(100% - 44px);transition:opacity .15s}
+.ritual-complete-btn:active{opacity:.85}
+
+/* MILESTONES */
+.milestones-header{padding:52px 22px 0}
+.milestones-header h1{font-family:'Cormorant Garamond',serif;font-size:30px;color:var(--text)}
+
+.progress-ring-wrap{display:flex;flex-direction:column;align-items:center;padding:24px 22px 0}
+.ring-label{font-size:13px;color:var(--text3);margin-top:10px;text-align:center}
+.ring-num{font-family:'Cormorant Garamond',serif;font-size:15px;color:var(--text);font-weight:500}
+
+.milestone-list{padding:0 22px}
+.ms-row{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--border)}
+.ms-row:last-child{border-bottom:none}
+.ms-orb{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.ms-orb.earned{background:var(--gold-light);border:1px solid var(--gold-mid)}
+.ms-orb.next{background:var(--bloom-light);border:1px dashed var(--bloom2)}
+.ms-orb.future{background:var(--surface2);border:1px dashed var(--border2)}
+.ms-info{flex:1}
+.ms-name{font-size:15px;font-weight:500;color:var(--text)}
+.ms-desc{font-size:12px;color:var(--text3);margin-top:2px}
+.ms-tag{font-size:10px;font-weight:500;padding:3px 10px;border-radius:50px;letter-spacing:.04em;text-transform:uppercase;flex-shrink:0}
+.ms-tag.earned{background:var(--gold-light);color:var(--gold)}
+.ms-tag.next{background:var(--bloom-light);color:var(--bloom)}
+
+/* MODAL */
+.modal-back{display:none;position:fixed;inset:0;background:rgba(20,16,12,.6);z-index:200;align-items:flex-end;justify-content:center;padding:0}
+.modal-back.open{display:flex;animation:backdropIn .25s ease}
+@keyframes backdropIn{from{opacity:0}to{opacity:1}}
+.modal-sheet{background:var(--surface);border-radius:30px 30px 0 0;padding:28px 24px 48px;width:100%;max-width:430px;animation:sheetUp .3s cubic-bezier(.34,1.2,.64,1)}
+@keyframes sheetUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal-pill{width:36px;height:4px;background:var(--border2);border-radius:99px;margin:0 auto 20px}
+.modal-title{font-family:'Cormorant Garamond',serif;font-size:26px;color:var(--bloom);margin-bottom:4px}
+.modal-sub{font-size:13px;color:var(--text3);margin-bottom:18px}
+.modal-aff{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:18px;line-height:1.8;color:var(--text2);padding:18px;background:var(--bloom-light);border-radius:var(--r);margin-bottom:20px}
+.modal-aff em{font-style:normal;color:var(--bloom);font-weight:500}
+.modal-btn{width:100%;background:var(--bloom);color:#fff;border:none;border-radius:50px;padding:15px;font-family:'Jost',sans-serif;font-size:15px;font-weight:500;cursor:pointer;transition:opacity .15s}
+.modal-btn:active{opacity:.85}
+
+/* TOAST */
+.toast{position:fixed;top:60px;left:50%;transform:translateX(-50%) scale(.9);background:var(--text);color:var(--warm);padding:10px 22px;border-radius:50px;font-size:13px;font-weight:500;letter-spacing:.03em;z-index:300;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) scale(1)}
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+
+<!-- HOME -->
+<div class="screen active" id="screen-home">
+  <div class="home-header">
+    <div class="home-greeting">Good day, beautiful soul</div>
+    <div class="home-title">Inner <em>Bloom</em></div>
+  </div>
+
+  <div class="stat-strip">
+    <div class="stat-cell"><div class="stat-num" id="s-streak">0</div><div class="stat-label">Day streak</div></div>
+    <div class="stat-cell"><div class="stat-num" id="s-sessions">0</div><div class="stat-label">Sessions</div></div>
+    <div class="stat-cell"><div class="stat-num" id="s-healed">0</div><div class="stat-label">Seeds healed</div></div>
+  </div>
+
+  <div class="xp-section">
+    <div class="xp-top"><span id="xp-label">0 / 100 XP</span><span id="level-label">Level 1</span></div>
+    <div class="xp-track"><div class="xp-fill" id="xp-fill" style="width:0%"></div></div>
+  </div>
+
+  <div class="section-head">Today's seed</div>
+
+  <div class="today-card">
+    <div class="tc-top">
+      <div class="tc-badge">&#9728; Daily practice</div>
+      <div class="tc-title" id="tc-title">Peace of mind</div>
+      <div class="tc-sub" id="tc-sub">Healing overthinking</div>
+    </div>
+    <div class="tc-body" id="tc-body">My mind is calm. I do not need to figure everything out today. <em>I trust the unfolding.</em> Stillness is not weakness — it is where my wisdom lives.</div>
+    <div class="tc-actions">
+      <button class="btn-main" id="practice-btn" onclick="openPractice()">Begin practice</button>
+      <button class="btn-ghost" onclick="goTo('journey')">All 13 seeds</button>
+    </div>
+  </div>
+
+  <div class="done-banner" id="done-banner">
+    <h3>Today's practice complete ✓</h3>
+    <p>Return tomorrow to keep your streak alive.</p>
+  </div>
+
+  <div class="section-head">90-day progress</div>
+  <div style="padding:0 22px 0">
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px 18px">
+      <div style="font-size:13px;color:var(--text3);margin-bottom:8px">Journey to transformation</div>
+      <div style="height:10px;background:var(--bloom-mid);border-radius:99px;overflow:hidden">
+        <div id="journey-fill" style="height:100%;background:var(--bloom);border-radius:99px;transition:width .7s ease;width:0%"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text3);margin-top:6px">
+        <span>Day 1</span><span id="day-count">Day 1 of 90</span><span>Day 90</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- JOURNEY -->
+<div class="screen" id="screen-journey">
+  <div style="padding:52px 22px 0">
+    <div style="font-family:'Cormorant Garamond',serif;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--text3);margin-bottom:4px">Your healing path</div>
+    <div style="font-family:'Cormorant Garamond',serif;font-size:30px;color:var(--text)">13 Seeds</div>
+    <div style="font-size:13px;color:var(--text3);margin-top:4px">Each seed heals one wound. Unlock them one by one.</div>
+  </div>
+  <div class="section-head" style="padding-top:18px">All seeds</div>
+  <div class="journey-list" id="journey-list"></div>
+</div>
+
+<!-- RITUAL -->
+<div class="screen" id="screen-ritual">
+  <div class="ritual-header">
+    <h1>Daily Ritual</h1>
+    <p>Check in morning and evening with your sacred practices.</p>
+  </div>
+  <div class="ritual-time">
+    <button class="time-btn active" id="time-morning" onclick="setTime('morning')">&#9728; Morning</button>
+    <button class="time-btn" id="time-evening" onclick="setTime('evening')">&#9790; Evening</button>
+  </div>
+
+  <div class="ritual-card">
+    <div class="ritual-section">
+      <div class="rs-head">
+        <div class="rs-icon bloom-icon">&#9670;</div>
+        <div>
+          <div class="rs-title">Daimoku</div>
+        </div>
+      </div>
+      <div class="rs-sub" id="daimoku-sub">Did you chant your morning Daimoku?</div>
+      <div>
+        <div class="check-row">
+          <div class="check-circle" id="daimoku-check" onclick="toggleCheck('daimoku')"><span class="tick">✓</span></div>
+          <div class="check-label" id="daimoku-label">Yes, I chanted with intention</div>
+          <div class="check-xp">+5 XP</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ritual-section">
+      <div class="rs-head">
+        <div class="rs-icon water-icon">&#9675;</div>
+        <div>
+          <div class="rs-title">Water with affirmations</div>
+        </div>
+      </div>
+      <div class="rs-sub">Did you drink water while holding your affirmations?</div>
+      <div class="water-drops" id="water-drops"></div>
+      <div style="font-size:11px;color:var(--text3);margin-top:8px">Tap each drop as you drink</div>
+    </div>
+
+    <div class="ritual-section">
+      <div class="rs-head">
+        <div class="rs-icon affirmation-icon">&#9737;</div>
+        <div>
+          <div class="rs-title">Affirmation read</div>
+        </div>
+      </div>
+      <div class="affirmation-quote" id="ritual-affirmation">Loading your affirmation...</div>
+      <div class="check-row">
+        <div class="check-circle" id="affirmation-check" onclick="toggleCheck('affirmation')"><span class="tick">✓</span></div>
+        <div class="check-label">I read and received this affirmation</div>
+        <div class="check-xp">+5 XP</div>
+      </div>
+    </div>
+  </div>
+
+  <button class="ritual-complete-btn" onclick="completeRitual()">Save ritual check-in &#8594;</button>
+</div>
+
+<!-- MILESTONES -->
+<div class="screen" id="screen-milestones">
+  <div class="milestones-header">
+    <h1>Milestones</h1>
+    <div style="font-size:13px;color:var(--text3);margin-top:4px">Every step forward is a victory worth celebrating.</div>
+  </div>
+
+  <div class="progress-ring-wrap">
+    <svg width="120" height="120" viewBox="0 0 120 120">
+      <circle cx="60" cy="60" r="50" fill="none" stroke="#E8E2DC" stroke-width="8"/>
+      <circle cx="60" cy="60" r="50" fill="none" stroke="#6B4FA0" stroke-width="8"
+        stroke-linecap="round" stroke-dasharray="314" id="ring-circle"
+        style="stroke-dashoffset:314;transform:rotate(-90deg);transform-origin:60px 60px;transition:stroke-dashoffset .8s ease"/>
+      <text x="60" y="56" text-anchor="middle" font-family="Cormorant Garamond,serif" font-size="22" fill="#1A1714" id="ring-pct">0%</text>
+      <text x="60" y="72" text-anchor="middle" font-family="Jost,sans-serif" font-size="10" fill="#8A837C">complete</text>
+    </svg>
+    <div class="ring-label"><span class="ring-num" id="ring-days">0 of 90 days</span></div>
+  </div>
+
+  <div class="section-head" style="padding-top:20px">Achievements</div>
+  <div class="milestone-list" id="milestone-list"></div>
+</div>
+
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+  <button class="nav-item active" id="nav-home" onclick="goTo('home')">
+    <div class="nav-icon">&#9774;</div>
+    <div class="nav-label">Home</div>
+  </button>
+  <button class="nav-item" id="nav-journey" onclick="goTo('journey')">
+    <div class="nav-icon">&#9728;</div>
+    <div class="nav-label">Journey</div>
+  </button>
+  <button class="nav-item" id="nav-ritual" onclick="goTo('ritual')">
+    <div class="nav-icon">&#9670;</div>
+    <div class="nav-label">Ritual</div>
+  </button>
+  <button class="nav-item" id="nav-milestones" onclick="goTo('milestones')">
+    <div class="nav-icon">&#9734;</div>
+    <div class="nav-label">Milestones</div>
+  </button>
+</div>
+
+<!-- PRACTICE MODAL -->
+<div class="modal-back" id="modal-back" onclick="closeModal(event)">
+  <div class="modal-sheet">
+    <div class="modal-pill"></div>
+    <div class="modal-title" id="modal-title">Peace of mind</div>
+    <div class="modal-sub">Breathe in. Read slowly. Feel every word.</div>
+    <div class="modal-aff" id="modal-aff"></div>
+    <button class="modal-btn" onclick="completeSession()">I received this — mark complete ✓</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+const SEEDS=[
+  {title:"Peace of mind",icon:"&#9670;",sub:"Healing overthinking",aff:"My mind is calm. I do not need to figure everything out today. <em>I trust the unfolding.</em> Stillness is not weakness — it is where my wisdom lives."},
+  {title:"Worth & approval",icon:"&#9829;",sub:"Releasing need for validation",aff:"I am already whole. I do not need anyone's eyes to confirm my value. <em>My worth is not up for a vote.</em> I belong here — fully, exactly as I am."},
+  {title:"Safety in action",icon:"&#9651;",sub:"Fear of doing something wrong",aff:"It is safe for me to try. Mistakes are not punishments — they are information. <em>I am allowed to learn in motion.</em> I move forward, gently and without shame."},
+  {title:"Safety in the body",icon:"&#9711;",sub:"Fear of driving & cycling",aff:"My body knows how to protect me. Whether I drive, cycle, or simply breathe — <em>I am held by life.</em> Fear does not own my freedom. I choose courage, one breath at a time."},
+  {title:"Peace with mortality",icon:"&#8734;",sub:"Releasing fear of death",aff:"I release the fear of death and choose to fully inhabit today. <em>Life is not a threat — it is a gift I am living.</em> Every moment I am here is enough."},
+  {title:"Trust & healing",icon:"&#9654;",sub:"Betrayal in love and money",aff:"I have been hurt, and I am still here. I release the pain of betrayal — in love, in money, in trust. <em>My heart is wise now, not wounded.</em> I attract people and circumstances that honor me."},
+  {title:"Abundance",icon:"&#9790;",sub:"Money beliefs & scarcity",aff:"Money flows to me easily and stays. I am worthy of wealth, of ease, of security. <em>Abundance is my natural state.</em> I earn well, I receive well, I hold well."},
+  {title:"Emotional sovereignty",icon:"&#9728;",sub:"Sensitivity & reactions",aff:"I feel deeply — and that is a gift, not a wound. I am no longer at the mercy of other people's words. <em>What others say is about them. What I choose to feel is mine.</em> I respond, I do not react."},
+  {title:"Responsibility & power",icon:"&#9775;",sub:"Releasing blame",aff:"I take full ownership of my inner world. No one else is responsible for my peace. <em>This is not a burden — it is my greatest power.</em> I am the author of my experience."},
+  {title:"Discipline & consistency",icon:"&#9650;",sub:"Taking aligned action daily",aff:"I show up for myself every single day — not perfectly, but faithfully. Small actions compound into great change. <em>I am someone who begins, continues, and sees through.</em> My consistency is building the life I desire."},
+  {title:"Healing the feminine",icon:"&#9737;",sub:"Mother wound & self-worth",aff:"I was born exactly as I was meant to be. Being a woman is not a disappointment — <em>it is a profound, sacred power.</em> I release the wound of being unwanted as I arrived. I am wanted. I am chosen. I belong here."},
+  {title:"Men & authority",icon:"&#9681;",sub:"Rewiring old relationship patterns",aff:"I no longer carry my mother's grief into my relationships. I see men as they are — not through the lens of old pain. <em>I can be strong and open at the same time.</em> I release the need to fight battles that are already over."},
+  {title:"Purpose & opportunity",icon:"&#9692;",sub:"Career alignment & calling",aff:"The right people and the right doors find me — because I am ready. <em>My purpose is already inside me, awakening.</em> My career is aligning with who I truly am. I walk toward it with clarity and trust."}
+];
+
+const MILESTONES=[
+  {days:1,label:"First step",desc:"Completed your very first session",icon:"&#9670;"},
+  {days:3,label:"Momentum",desc:"3 sessions — the habit is forming",icon:"&#9651;"},
+  {days:7,label:"One week strong",desc:"7 days of showing up for yourself",icon:"&#9728;"},
+  {days:13,label:"All seeds planted",desc:"Practiced all 13 healing seeds",icon:"&#9737;"},
+  {days:21,label:"New neural pathway",desc:"21 days — your brain is rewiring",icon:"&#9790;"},
+  {days:30,label:"One month bloom",desc:"30 days of faithful practice",icon:"&#9829;"},
+  {days:60,label:"Halfway home",desc:"60 days — you are not who you were",icon:"&#9775;"},
+  {days:90,label:"Full transformation",desc:"90 days complete — you have bloomed",icon:"&#9734;"}
+];
+
+function defaultState(){
+  return{
+    xp:0,level:1,streak:0,sessions:0,healed:0,
+    todaySeed:0,todayDone:false,
+    lastDate:null,
+    unlockedSeeds:[0],
+    ritual:{morning:{daimoku:false,water:0,affirmation:false,done:false},evening:{daimoku:false,water:0,affirmation:false,done:false}},
+    ritualDate:null
+  };
+}
+
+let ST=defaultState();
+function save(){try{localStorage.setItem('innerbloom_v1',JSON.stringify(ST))}catch(e){}}
+function load(){try{const d=localStorage.getItem('innerbloom_v1');if(d)ST=Object.assign(defaultState(),JSON.parse(d))}catch(e){}}
+load();
+
+function todayStr(){return new Date().toISOString().slice(0,10)}
+
+function checkNewDay(){
+  const t=todayStr();
+  if(ST.lastDate&&ST.lastDate!==t){
+    const prev=new Date(ST.lastDate),cur=new Date(t);
+    const diff=(cur-prev)/(1000*60*60*24);
+    if(!ST.todayDone){ST.streak=0}
+    ST.todayDone=false;
+    ST.todaySeed=Math.min(ST.sessions,SEEDS.length-1);
+    if(diff>1)ST.streak=0;
+  }
+  if(!ST.lastDate)ST.lastDate=t;
+  if(ST.ritualDate!==t){
+    ST.ritual={morning:{daimoku:false,water:0,affirmation:false,done:false},evening:{daimoku:false,water:0,affirmation:false,done:false}};
+    ST.ritualDate=t;
+  }
+  save();
+}
+checkNewDay();
+
+let currentTime='morning';
+
+function goTo(page){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('screen-'+page).classList.add('active');
+  document.getElementById('nav-'+page).classList.add('active');
+  if(page==='journey')renderJourney();
+  if(page==='milestones')renderMilestones();
+  if(page==='ritual')renderRitual();
+  if(page==='home')renderHome();
+}
+
+function renderHome(){
+  document.getElementById('s-streak').textContent=ST.streak;
+  document.getElementById('s-sessions').textContent=ST.sessions;
+  document.getElementById('s-healed').textContent=ST.healed;
+  const xpPerLevel=100;
+  const pct=Math.min(100,Math.round((ST.xp%xpPerLevel)/xpPerLevel*100));
+  document.getElementById('xp-fill').style.width=pct+'%';
+  document.getElementById('xp-label').textContent=(ST.xp%xpPerLevel)+' / '+xpPerLevel+' XP';
+  document.getElementById('level-label').textContent='Level '+ST.level;
+  const dayNum=Math.min(90,ST.sessions+1);
+  document.getElementById('day-count').textContent='Day '+dayNum+' of 90';
+  document.getElementById('journey-fill').style.width=Math.min(100,Math.round(ST.sessions/90*100))+'%';
+  const s=SEEDS[ST.todaySeed];
+  document.getElementById('tc-title').textContent=s.title;
+  document.getElementById('tc-sub').textContent=s.sub;
+  document.getElementById('tc-body').innerHTML=s.aff;
+  const btn=document.getElementById('practice-btn');
+  const banner=document.getElementById('done-banner');
+  if(ST.todayDone){btn.textContent='Practice complete ✓';btn.disabled=true;banner.style.display='block';}
+  else{btn.textContent='Begin practice';btn.disabled=false;banner.style.display='none';}
+}
+
+function renderJourney(){
+  const el=document.getElementById('journey-list');
+  el.innerHTML='';
+  SEEDS.forEach((s,i)=>{
+    const unlocked=ST.unlockedSeeds.includes(i);
+    const done=ST.sessions>i;
+    const div=document.createElement('div');
+    div.className='seed-row'+(done?'':!unlocked?' locked':'');
+    const cls=done?'done':unlocked?'active':'locked';
+    const badge=done?'<div class="seed-badge done">Healed</div>':unlocked?'<div class="seed-badge active">Active</div>':'<div class="seed-badge locked">Locked</div>';
+    div.innerHTML=`<div class="seed-icon ${cls}">${s.icon}</div><div class="seed-info"><div class="seed-title">${s.title}</div><div class="seed-sub">${s.sub}</div></div>${badge}`;
+    if(unlocked&&!done)div.onclick=()=>openSeedModal(i);
+    el.appendChild(div);
+  });
+}
+
+function renderMilestones(){
+  const pct=Math.min(100,Math.round(ST.sessions/90*100));
+  document.getElementById('ring-pct').textContent=pct+'%';
+  document.getElementById('ring-circle').style.strokeDashoffset=314-(314*pct/100);
+  document.getElementById('ring-days').textContent=ST.sessions+' of 90 days';
+  const el=document.getElementById('milestone-list');
+  el.innerHTML='';
+  MILESTONES.forEach(ms=>{
+    const earned=ST.sessions>=ms.days;
+    const isNext=!earned&&MILESTONES.filter(x=>ST.sessions<x.days)[0]===ms;
+    const cls=earned?'earned':isNext?'next':'future';
+    const tag=earned?'<div class="ms-tag earned">Earned</div>':isNext?'<div class="ms-tag next">Next</div>':'';
+    const row=document.createElement('div');
+    row.className='ms-row';
+    row.innerHTML=`<div class="ms-orb ${cls}">${ms.icon}</div><div class="ms-info"><div class="ms-name">${ms.label}</div><div class="ms-desc">${ms.desc}</div></div>${tag}`;
+    el.appendChild(row);
+  });
+}
+
+function setTime(t){
+  currentTime=t;
+  document.getElementById('time-morning').classList.toggle('active',t==='morning');
+  document.getElementById('time-evening').classList.toggle('active',t==='evening');
+  renderRitual();
+}
+
+function renderRitual(){
+  const r=ST.ritual[currentTime];
+  document.getElementById('daimoku-sub').textContent=currentTime==='morning'?'Did you chant your morning Daimoku?':'Did you chant your evening Daimoku?';
+  document.getElementById('daimoku-label').textContent=currentTime==='morning'?'Yes, I chanted with morning intention':'Yes, I chanted with evening intention';
+  const dc=document.getElementById('daimoku-check');
+  dc.classList.toggle('checked',r.daimoku);
+
+  const drops=document.getElementById('water-drops');
+  drops.innerHTML='';
+  for(let i=0;i<8;i++){
+    const d=document.createElement('div');
+    d.className='drop'+(i<r.water?' filled':'');
+    d.innerHTML='&#9675;';
+    d.onclick=()=>toggleWater(i);
+    drops.appendChild(d);
+  }
+
+  const ac=document.getElementById('affirmation-check');
+  ac.classList.toggle('checked',r.affirmation);
+
+  const s=SEEDS[ST.todaySeed];
+  document.getElementById('ritual-affirmation').innerHTML=s.aff;
+}
+
+function toggleCheck(type){
+  const r=ST.ritual[currentTime];
+  if(type==='daimoku'){r.daimoku=!r.daimoku;if(r.daimoku){addXP(5);showToast('+5 XP — Daimoku complete');}}
+  if(type==='affirmation'){r.affirmation=!r.affirmation;if(r.affirmation){addXP(5);showToast('+5 XP — Affirmation received');}}
+  save();renderRitual();
+}
+
+function toggleWater(i){
+  const r=ST.ritual[currentTime];
+  r.water=i+1;
+  if(r.water===8)showToast('All 8 drops — wonderful!');
+  save();renderRitual();
+}
+
+function completeRitual(){
+  const r=ST.ritual[currentTime];
+  const done=r.daimoku&&r.affirmation&&r.water>=1;
+  if(!done){showToast('Complete at least Daimoku + 1 drop + affirmation');return;}
+  if(!r.done){r.done=true;addXP(10);save();showToast('Ritual complete! +10 XP');}
+  else showToast('Ritual already saved for '+currentTime);
+}
+
+function openPractice(){openSeedModal(ST.todaySeed)}
+
+function openSeedModal(i){
+  const s=SEEDS[i];
+  document.getElementById('modal-title').textContent=s.title;
+  document.getElementById('modal-aff').innerHTML=s.aff;
+  document.getElementById('modal-back').classList.add('open');
+}
+
+function closeModal(e){if(e.target===document.getElementById('modal-back'))document.getElementById('modal-back').classList.remove('open')}
+
+function completeSession(){
+  document.getElementById('modal-back').classList.remove('open');
+  if(ST.todayDone){showToast('Already complete for today — come back tomorrow');return;}
+  ST.todayDone=true;
+  ST.lastDate=todayStr();
+  ST.sessions++;
+  ST.streak++;
+  ST.healed=Math.min(13,ST.sessions);
+  addXP(10);
+  if(ST.sessions<SEEDS.length&&!ST.unlockedSeeds.includes(ST.sessions))ST.unlockedSeeds.push(ST.sessions);
+  ST.todaySeed=Math.min(ST.sessions,SEEDS.length-1);
+  save();
+  showToast('+10 XP — seed received');
+  setTimeout(()=>{
+    if(ST.streak===1)showToast('First session complete!');
+    else if(ST.streak===7)showToast('7-day streak! You are blooming.');
+    else if(ST.streak===30)showToast('30 days! One month of healing.');
+  },1200);
+  renderHome();
+}
+
+function addXP(n){
+  ST.xp+=n;
+  if(ST.xp>=100*ST.level){ST.level++;showToast('Level '+ST.level+'! You are growing.');}
+}
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(t._timer);
+  t._timer=setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+renderHome();
+</script>
+</body>
+</html>
